@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ glove.serial_number }} — OSHA Glove Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <a href="{{ url_for('dashboard') }}" class="text-muted text-decoration-none small">
+      <i class="bi bi-arrow-left"></i> Dashboard
+    </a>
+    <h4 class="mt-1 mb-0">Glove: {{ glove.serial_number }}</h4>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('log_test', glove_id=glove.id) }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-clipboard-check me-1"></i>Log Test
+    </a>
+    <a href="{{ url_for('edit_glove', glove_id=glove.id) }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Edit
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-dark text-white">Glove Details</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th>Class</th><td>{{ glove.class_info.label if glove.class_info else glove.glove_class }}</td></tr>
+          <tr><th>Max AC Voltage</th><td>{{ glove.class_info.max_ac_v|int }} V</td></tr>
+          <tr><th>Max DC Voltage</th><td>{{ glove.class_info.max_dc_v|int }} V</td></tr>
+          <tr><th>Size</th><td>{{ glove.size or "—" }}</td></tr>
+          <tr><th>Color</th><td>{{ glove.color or "—" }}</td></tr>
+          <tr><th>Purchase Date</th><td>{{ glove.purchase_date or "—" }}</td></tr>
+          <tr>
+            <th>Service Status</th>
+            <td>
+              {% if glove.status == 'in_service' %}
+                <span class="badge bg-success">In Service</span>
+              {% else %}
+                <span class="badge bg-danger">Out of Service</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% if glove.notes %}
+          <tr><th>Notes</th><td>{{ glove.notes }}</td></tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100 status-{{ glove.test_status }}">
+      <div class="card-header bg-dark text-white">Test Compliance</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th>Last Test Date</th><td>{{ glove.last_test_date or "Never" }}</td></tr>
+          <tr>
+            <th>Last Result</th>
+            <td>
+              {% if glove.last_result == 'pass' %}
+                <span class="badge bg-success">PASS</span>
+              {% elif glove.last_result == 'fail' %}
+                <span class="badge bg-danger">FAIL</span>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          <tr><th>Next Due Date</th><td>{{ glove.due_date.isoformat() if glove.due_date else "—" }}</td></tr>
+          <tr>
+            <th>Compliance Status</th>
+            <td>
+              {% if glove.test_status == 'overdue' %}
+                <span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Overdue</span>
+              {% elif glove.test_status == 'due_soon' %}
+                <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Due Soon</span>
+              {% elif glove.test_status == 'current' %}
+                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Current</span>
+              {% else %}
+                <span class="badge bg-secondary">Never Tested</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th>Test Interval</th>
+            <td>Every 180 days (OSHA 1910.137)</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <span>Test History</span>
+    <a href="{{ url_for('log_test', glove_id=glove.id) }}" class="btn btn-sm btn-outline-light">
+      <i class="bi bi-plus"></i> Log New Test
+    </a>
+  </div>
+  <div class="card-body p-0">
+    {% if records %}
+    <table class="table table-sm mb-0">
+      <thead class="table-secondary">
+        <tr>
+          <th>Date</th>
+          <th>Result</th>
+          <th>Technician</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.test_date }}</td>
+          <td>
+            {% if r.result == 'pass' %}
+              <span class="badge bg-success">PASS</span>
+            {% else %}
+              <span class="badge bg-danger">FAIL</span>
+            {% endif %}
+          </td>
+          <td>{{ r.technician or "—" }}</td>
+          <td class="text-muted small">{{ r.notes or "" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted text-center py-4">No test records yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

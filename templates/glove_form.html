@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Glove" if glove else "Add Glove" }} — OSHA Glove Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">{{ "Edit Glove" if glove else "Add New Glove" }}</h5>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Serial Number <span class="text-danger">*</span></label>
+            <input type="text" name="serial_number" class="form-control"
+                   value="{{ glove.serial_number if glove else '' }}" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Glove Class <span class="text-danger">*</span></label>
+            <select name="glove_class" class="form-select" required>
+              <option value="">— Select class —</option>
+              {% for cls, info in glove_classes.items() %}
+              <option value="{{ cls }}"
+                {{ 'selected' if glove and glove.glove_class == cls else '' }}>
+                {{ info.label }} — Max {{ info.max_ac_v }}V AC / {{ info.max_dc_v }}V DC
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Per OSHA 1910.137 Table I-5</div>
+          </div>
+
+          <div class="row">
+            <div class="col mb-3">
+              <label class="form-label fw-semibold">Size</label>
+              <input type="text" name="size" class="form-control"
+                     placeholder="e.g. 9, 10, 11"
+                     value="{{ glove.size if glove and glove.size else '' }}" />
+            </div>
+            <div class="col mb-3">
+              <label class="form-label fw-semibold">Color</label>
+              <input type="text" name="color" class="form-control"
+                     placeholder="e.g. Yellow, Red"
+                     value="{{ glove.color if glove and glove.color else '' }}" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Purchase Date</label>
+            <input type="date" name="purchase_date" class="form-control"
+                   value="{{ glove.purchase_date if glove and glove.purchase_date else '' }}" />
+          </div>
+
+          {% if glove %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Service Status</label>
+            <select name="status" class="form-select">
+              <option value="in_service" {{ 'selected' if glove.status == 'in_service' else '' }}>In Service</option>
+              <option value="out_of_service" {{ 'selected' if glove.status == 'out_of_service' else '' }}>Out of Service</option>
+            </select>
+          </div>
+          {% endif %}
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="2"
+                      placeholder="Optional notes">{{ glove.notes if glove and glove.notes else '' }}</textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save me-1"></i>{{ "Save Changes" if glove else "Add Glove" }}
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+            {% if glove %}
+            <form method="post" action="{{ url_for('delete_glove', glove_id=glove.id) }}"
+                  class="ms-auto"
+                  onsubmit="return confirm('Delete this glove and all its test records?')">
+              <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

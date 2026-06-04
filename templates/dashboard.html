@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — OSHA Glove Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Glove Inventory Dashboard</h4>
+  <small class="text-muted">Today: {{ today }}</small>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card card-stat bg-danger text-white p-3 text-center">
+      <div class="fs-1 fw-bold">{{ counts.overdue }}</div>
+      <div class="small">Overdue</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card card-stat bg-warning p-3 text-center">
+      <div class="fs-1 fw-bold">{{ counts.due_soon }}</div>
+      <div class="small">Due within 30 days</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card card-stat bg-success text-white p-3 text-center">
+      <div class="fs-1 fw-bold">{{ counts.current }}</div>
+      <div class="small">Current</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card card-stat bg-secondary text-white p-3 text-center">
+      <div class="fs-1 fw-bold">{{ counts.never_tested }}</div>
+      <div class="small">Never Tested</div>
+    </div>
+  </div>
+</div>
+
+<!-- OSHA reference -->
+<div class="alert alert-info py-2 mb-4">
+  <i class="bi bi-info-circle me-1"></i>
+  <strong>OSHA 1910.137 Table I-5:</strong> All rubber insulating glove classes must be electrically tested at intervals not exceeding <strong>6 months</strong> (180 days).
+</div>
+
+{% if gloves %}
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Serial #</th>
+          <th>Class</th>
+          <th>Max AC / DC</th>
+          <th>Size</th>
+          <th>Status</th>
+          <th>Last Test</th>
+          <th>Next Due</th>
+          <th>Test Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in gloves %}
+        {% set status_class = "status-" + g.test_status %}
+        <tr class="{{ status_class }}" onclick="window.location='{{ url_for('glove_detail', glove_id=g.id) }}'">
+          <td class="fw-semibold">{{ g.serial_number }}</td>
+          <td>
+            <span class="badge bg-secondary">{{ g.class_info.label if g.class_info else g.glove_class }}</span>
+          </td>
+          <td class="small text-muted">
+            {% if g.class_info %}
+              {{ g.class_info.max_ac_v|int }}V / {{ g.class_info.max_dc_v|int }}V
+            {% endif %}
+          </td>
+          <td>{{ g.size or "—" }}</td>
+          <td>
+            {% if g.status == 'in_service' %}
+              <span class="badge bg-success">In Service</span>
+            {% else %}
+              <span class="badge bg-danger">Out of Service</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if g.last_test_date %}
+              {{ g.last_test_date }}
+              {% if g.last_result == 'pass' %}
+                <span class="badge bg-success ms-1">PASS</span>
+              {% else %}
+                <span class="badge bg-danger ms-1">FAIL</span>
+              {% endif %}
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>{{ g.due_date.isoformat() if g.due_date else "—" }}</td>
+          <td>
+            {% if g.test_status == 'overdue' %}
+              <span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Overdue</span>
+            {% elif g.test_status == 'due_soon' %}
+              <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Due Soon</span>
+            {% elif g.test_status == 'current' %}
+              <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Current</span>
+            {% else %}
+              <span class="badge bg-secondary">Never Tested</span>
+            {% endif %}
+          </td>
+          <td onclick="event.stopPropagation()">
+            <a href="{{ url_for('log_test', glove_id=g.id) }}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-clipboard-check"></i> Log Test
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+  No gloves in inventory yet. <a href="{{ url_for('new_glove') }}">Add your first glove.</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Log Test — {{ glove.serial_number }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <a href="{{ url_for('glove_detail', glove_id=glove.id) }}" class="text-muted text-decoration-none small">
+      <i class="bi bi-arrow-left"></i> Back to {{ glove.serial_number }}
+    </a>
+    <div class="card shadow-sm mt-2">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">Log Test — {{ glove.serial_number }}</h5>
+        <small class="text-muted">Class {{ glove.glove_class }} | Per OSHA 1910.137 Table I-5</small>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Test Date <span class="text-danger">*</span></label>
+            <input type="date" name="test_date" class="form-control" value="{{ today }}" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Result <span class="text-danger">*</span></label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="result" id="pass" value="pass" checked />
+                <label class="form-check-label text-success fw-semibold" for="pass">PASS</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="result" id="fail" value="fail" />
+                <label class="form-check-label text-danger fw-semibold" for="fail">FAIL</label>
+              </div>
+            </div>
+            <div class="form-text">A FAIL result will automatically set the glove to Out of Service.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Technician Name</label>
+            <input type="text" name="technician" class="form-control" placeholder="Full name or ID" />
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="2"
+                      placeholder="Optional: voltage tested, lab reference, observations"></textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save me-1"></i>Save Test Record
+            </button>
+            <a href="{{ url_for('glove_detail', glove_id=glove.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
